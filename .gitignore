@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.log
+
+data/source/*.csv
+data/bronze/
+data/silver/
+data/quarantine/
+
+*.tmp
