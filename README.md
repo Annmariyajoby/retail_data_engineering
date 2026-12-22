@@ -1,8 +1,8 @@
-# BrightCart – Retail Data Engineering Platform
+#  Retail Data Engineering Platform
 
 ## Project Overview
 
-BrightCart is a fictional retail company data engineering project developed to demonstrate a complete data processing and analytics workflow.
+A retail company data engineering project developed to demonstrate a complete data processing and analytics workflow.
 
 The project focuses on generating retail datasets, loading data into PostgreSQL, identifying and handling data quality issues, transforming raw data into structured datasets, designing a Gold-layer star schema, and developing an interactive Power BI dashboard.
 
