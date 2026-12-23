@@ -69,6 +69,7 @@ retail_data_engineering/
 │
 ├── data/
 │   ├── source/
+├── ├──gold/
 │   │   ├── customers.csv
 │   │   ├── products.csv
 │   │   ├── stores.csv
