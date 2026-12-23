@@ -1,91 +1,46 @@
-#  Retail Data Engineering Platform
+# BrightCart – Retail Data Engineering Project
 
 ## Project Overview
 
-A retail company data engineering project developed to demonstrate a complete data processing and analytics workflow.
+BrightCart is a fictional retail company. This project focuses on building an end-to-end retail data platform using Python, PostgreSQL, SQL, data modelling, and Power BI.
 
-The project focuses on generating retail datasets, loading data into PostgreSQL, identifying and handling data quality issues, transforming raw data into structured datasets, designing a Gold-layer star schema, and developing an interactive Power BI dashboard.
-
-The platform helps transform raw retail data into meaningful business insights.
+The platform processes retail data through different layers, performs data cleaning and validation, stores structured data in a dimensional model, and presents business insights through an interactive Power BI dashboard.
 
 ## Project Objectives
 
 - Generate realistic retail datasets using Python.
-- Load CSV files into PostgreSQL using bulk data ingestion.
-- Practise SQL queries for data analysis and data quality checks.
-- Identify and handle duplicate, missing and invalid records.
-- Clean and transform data using Pandas.
-- Create Bronze, Silver and Gold data layers.
-- Design a star schema for analytical reporting.
-- Develop an interactive Power BI dashboard.
+- Ingest raw data into PostgreSQL.
+- Perform data quality checks using SQL.
+- Clean and transform data using Python and Pandas.
+- Organise data into Bronze, Silver, and Gold layers.
+- Design a Star Schema for analytical reporting.
+- Build fact and dimension tables.
+- Create an interactive Power BI dashboard.
 
-## Technologies and Tools
+## Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Python 3.11 | Data generation and processing |
-| Pandas | Data cleaning and manipulation |
+| Python | Data generation, ingestion, and cleaning |
+| Pandas | Data manipulation and transformation |
 | NumPy | Numerical operations |
-| Faker | Synthetic data generation |
-| PostgreSQL 16 | Relational database |
-| SQL | Data analysis and querying |
-| Psycopg2 | Python-PostgreSQL connection |
-| PyArrow | Parquet file handling |
-| VS Code | Python development |
-| pgAdmin | Database management |
-| Power BI Desktop | Data visualization |
-| Git and GitHub | Version control |
+| PostgreSQL | Relational database and data storage |
+| SQL | Data validation, transformation, and modelling |
+| Power BI | Data visualisation and reporting |
+| Git | Version control |
+| GitHub | Project hosting and collaboration |
+| VS Code | Development environment |
 
-## Dataset Description
-
-Five retail datasets are generated:
-
-| Dataset | Description | Generated Rows |
-|---|---|---:|
-| customers.csv | Customer information | 50,500 |
-| products.csv | Product information | 1,000 |
-| stores.csv | Store information | 25 |
-| orders.csv | Customer order information | 400,000 |
-| sales_details.csv | Individual sales transactions | 1,005,000 |
-
-The datasets contain intentionally introduced data quality issues to simulate real-world retail data problems.
-
-Examples include:
-- Duplicate customer records.
-- Inconsistent city names.
-- Missing customer IDs.
-- Invalid dates.
-- Invalid store references.
-- Zero or invalid quantities.
-- Incorrect product prices.
-- Duplicate sales transactions.
-
-A `_manifest.json` file records the random seed, dataset row counts and injected data quality issues.
-
-## Project Folder Structure
+## Project Structure
 
 ```text
 retail_data_engineering/
 │
 ├── data/
 │   ├── source/
-├── ├──gold/
-│   │   ├── customers.csv
-│   │   ├── products.csv
-│   │   ├── stores.csv
-│   │   ├── orders.csv
-│   │   ├── sales_details.csv
-│   │   └── _manifest.json
-│   │
 │   ├── bronze/
-│   │
 │   ├── silver/
-│   │   ├── customers.parquet
-│   │   ├── products.parquet
-│   │   ├── stores.parquet
-│   │   ├── orders.parquet
-│   │   └── sales_details.parquet
-│   │
+│   ├── gold/
 │   └── quarantine/
 │
 ├── python/
@@ -98,260 +53,168 @@ retail_data_engineering/
 │   ├── database_creation.sql
 │   ├── basic_queries.sql
 │   ├── advanced_queries.sql
-│   └── gold_schema.sql
+│   ├── dim_date.sql
+│   ├── dimensional_model.sql
+│   ├── gold_schema.sql
+│   ├── load_dimensions.sql
+│   └── load_fact_sales.sql
+│
+├── diagrams/
+│   └── BrightCart_Star_Schema.pbix
 │
 ├── reports/
+│   ├── BrightCart_Dashboard.pbix
 │   └── retail__data_engineering.pbix
 │
-├── .venv/
+├── .gitignore
 ├── README.md
 └── requirements.txt
 ```
 
+## Dataset Description
+
+The project uses the following retail datasets:
+
+| Dataset | Description |
+|---|---|
+| Customers | Customer details |
+| Products | Product information |
+| Stores | Store information |
+| Orders | Customer order details |
+| Sales Details | Individual sales transaction details |
+
+The datasets contain customer, product, store, order, and transaction information used throughout the data engineering pipeline.
+
 ## Data Engineering Workflow
 
-### 1. Database Creation
+### 1. Data Generation
 
-- Created a PostgreSQL database named `retail_db`.
-- Designed five staging tables: customers, products, stores, orders and sales_details.
-- Created the staging schema.
-- Used SQL scripts to define the database structure.
+- Generated synthetic retail datasets using Python.
+- Created customer, product, store, order, and sales transaction records.
+- Used reproducible data generation.
 
-Script: `sql/database_creation.sql`
+### 2. Data Ingestion
 
-### 2. Data Generation
+- Loaded raw CSV files into PostgreSQL.
+- Created staging tables.
+- Used Python for data ingestion.
+- Loaded approximately one million sales detail records.
 
-- Used Python, Faker and NumPy to generate synthetic retail datasets.
-- Generated customers, products, stores, orders and sales transactions.
-- Introduced intentional data quality issues.
-- Saved the datasets as CSV files.
-- Generated `_manifest.json` to record dataset information.
+### 3. Data Quality Checks
 
-Script: `python/generate_data.py`
+Performed SQL-based data validation to identify:
 
-### 3. Data Ingestion
+- Missing values.
+- Duplicate records.
+- Invalid data.
+- Incorrect data types.
+- Referential integrity issues.
 
-- Connected Python to PostgreSQL using Psycopg2.
-- Used PostgreSQL COPY through `copy_expert` for bulk data loading.
-- Loaded all five CSV files into the staging schema.
-- Verified the loaded row counts against the manifest.
+### 4. Data Cleaning and Transformation
 
-Script: `python/ingestion.py`
-
-### 4. SQL Analysis
-
-Basic SQL analysis was performed using:
-
-Script: `sql/basic_queries.sql`
-
-Topics included:
-- SELECT and WHERE.
-- ORDER BY and DISTINCT.
-- GROUP BY and HAVING.
-- Aggregate functions.
-- NULL handling.
-- CASE WHEN.
-- Data quality issue detection.
-
-Advanced SQL analysis was performed using:
-
-Script: `sql/advanced_queries.sql`
-
-Topics included:
-- Monthly revenue analysis.
-- Top-selling products.
-- Customer rankings.
-- Month-over-month revenue growth.
-- Running totals.
-- Joins and CTEs.
-- Indexing and query performance analysis.
-
-### 5. Data Cleaning and Transformation
-
-- Read source CSV files using Pandas.
-- Removed duplicate customer records.
-- Standardized email addresses and city names.
+- Used Python and Pandas for data cleaning.
 - Handled missing and invalid values.
-- Validated dates, quantities and product references.
-- Removed duplicate sales transactions.
-- Separated invalid records into quarantine files.
-- Saved cleaned datasets in Parquet format.
+- Applied data type conversions.
+- Separated invalid records into a quarantine layer.
+- Stored cleaned data in the Silver layer.
 
-Cleaned datasets were stored in the Silver layer.
+### 5. Data Modelling
 
-Script: `python/cleaning.py`
+Designed a Star Schema for analytical reporting.
 
-### 6. Gold Data Modelling
+The Gold layer contains the following tables:
 
-Designed a star schema in PostgreSQL.
+**Dimension Tables**
+- `gold.dim_customers`
+- `gold.dim_products`
+- `gold.dim_stores`
+- `gold.dim_date`
 
-Dimension tables:
-- gold.dim_customers
-- gold.dim_products
-- gold.dim_stores
-- gold.dim_date
+**Fact Table**
+- `gold.fact_sales`
 
-Fact table:
-- gold.fact_sales
+The fact table connects to the dimension tables using their respective keys.
 
-The fact table contains sales measures such as quantity, unit price, gross revenue, discount amount and net revenue.
+This structure supports efficient analytical queries and Power BI reporting.
 
-Script: `sql/gold_schema.sql`
+### 6. Power BI Dashboard
 
-Cleaned Silver datasets were loaded into the Gold tables using:
+Connected Power BI to PostgreSQL and imported the Gold layer tables.
 
-`python/gold_loading.py`
-
-### 7. Power BI Dashboard
-
-Power BI Desktop was connected to the PostgreSQL database to import the Gold tables.
-
-The interactive dashboard includes:
+Created an interactive retail sales dashboard with the following KPIs and visualisations:
 
 **Key Performance Indicators**
-- Total Revenue
-- Total Orders
-- Total Products Sold
 - Total Customers
+- Total Products
+- Total Sales
+- Total Quantity Sold
+- Total Revenue
 
-**Visualizations**
+**Dashboard Visualisations**
 - Monthly Revenue Trend
 - Top 10 Best-Selling Products
-- Revenue by Product Category
 - Revenue by Region
-- Store Performance by Revenue
-- Revenue by Customer Segment
+- Revenue by Product Category
 
-**Interactive Filters**
-- Year
-- Month
-- Region
-- Product Category
+## Dashboard Results
 
-The dashboard provides a visual overview of retail sales performance.
+The following results were obtained from the Gold layer:
 
-## Prerequisites
+| KPI | Result |
+|---|---:|
+| Total Customers | 50,000 |
+| Total Products | 1,000 |
+| Total Sales | 985,740 |
+| Total Quantity Sold | 2,960,407 |
+| Total Revenue | 70,968,982,159.75 |
 
-Install the following before running the project:
+## How to Run the Project
 
-- Python 3.11
+### Requirements
+
+Install the following software:
+
+- Python 3.11 or later
 - PostgreSQL 16
-- pgAdmin
 - Visual Studio Code
 - Power BI Desktop
 - Git
 
-## Installation and Execution
-
-### Step 1: Clone the Repository
-
-```bash
-git clone <your-github-repository-url>
-cd retail_data_engineering
-```
-
-### Step 2: Create a Virtual Environment
-
-```bash
-python -m venv .venv
-```
-
-Activate the environment on Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-### Step 3: Install Dependencies
+### Install Python Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Create the Database
+### Project Execution
 
-- Open pgAdmin.
-- Create a database named `retail_db`.
-- Execute `sql/database_creation.sql` to create the staging tables.
+- Generate retail datasets using the Python data generation script.
+- Create the PostgreSQL database and staging tables.
+- Run the ingestion script to load the datasets.
+- Execute SQL scripts for data validation and analysis.
+- Run the cleaning and transformation process.
+- Create the Gold layer and load dimension and fact tables.
+- Connect Power BI to PostgreSQL.
+- Build and explore the retail sales dashboard.
 
-### Step 5: Generate Retail Datasets
+## Project Outcomes
 
-```bash
-python python/generate_data.py
-```
-
-The CSV files and manifest will be saved in `data/source/`.
-
-### Step 6: Load Data into PostgreSQL
-
-```bash
-python python/ingestion.py
-```
-
-The five source datasets will be loaded into the staging schema.
-
-### Step 7: Perform SQL Analysis
-
-Execute the following scripts in pgAdmin:
-
-- `sql/basic_queries.sql`
-- `sql/advanced_queries.sql`
-
-### Step 8: Clean and Transform Data
-
-```bash
-python python/cleaning.py
-```
-
-The cleaned datasets will be saved in `data/silver/`, and invalid records will be stored in `data/quarantine/`.
-
-### Step 9: Create Gold Tables
-
-Execute:
-
-`sql/gold_schema.sql`
-
-This creates the Gold schema, dimension tables, fact table and date dimension.
-
-### Step 10: Load Gold Data
-
-```bash
-python python/gold_loading.py
-```
-
-The cleaned Silver datasets will be loaded into the Gold tables.
-
-### Step 11: Open the Power BI Dashboard
-
-- Open Power BI Desktop.
-- Connect to PostgreSQL.
-- Server: `localhost`
-- Database: `retail_db`
-- Import the five Gold tables.
-- Verify the relationships.
-- Create the required DAX measures and visualizations.
-- Save the dashboard as a `.pbix` file in the `reports/` folder.
-
-## Expected Project Outcome
-
-The completed project demonstrates a complete retail data engineering workflow, including:
-
-- Synthetic retail data generation.
-- PostgreSQL data ingestion.
-- SQL-based data analysis.
-- Data quality validation.
-- Python-based data cleaning.
-- Bronze, Silver and Gold data organization.
-- Star schema modelling.
-- Interactive Power BI reporting.
+- Developed an end-to-end retail data engineering workflow.
+- Generated and processed large retail datasets.
+- Performed data ingestion, cleaning, and validation.
+- Implemented Bronze, Silver, and Gold data layers.
+- Designed and implemented a Star Schema.
+- Created fact and dimension tables in PostgreSQL.
+- Developed an interactive Power BI dashboard.
+- Used Git and GitHub for project version control.
 
 ## Conclusion
 
-The Retail Data Engineering Platform demonstrates how raw retail data can be generated, ingested, cleaned, transformed, stored and visualized using modern data engineering tools.
+This project provided practical experience in data engineering concepts, including data generation, ingestion, cleaning, transformation, relational database management, dimensional modelling, and business intelligence.
 
-The project provides practical experience in Python programming, database management, SQL analysis, data modelling, data pipelines and business intelligence.
+The completed platform transforms raw retail data into structured analytical data that can be used to understand sales performance and support business decision-making.
 
 ---
 
-**Project Domain:** Data Engineering  
-**Organization:** CCS Technologies IT (P) Ltd.  
+**Project:** BrightCart – Retail Data Engineering Project  
+**Repository:** [GitHub – Retail Data Engineering](https://github.com/Annmariyajoby/retail_data_engineering)
