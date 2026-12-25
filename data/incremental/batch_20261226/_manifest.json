@@ -1,0 +1,7 @@
+{
+    "batch_date": "2026-12-26",
+    "batch_type": "incremental",
+    "seed": 42,
+    "customers_updated": 200,
+    "output_file": "customer_updates.csv"
+}
