@@ -8,5 +8,6 @@ data/source/*.csv
 data/bronze/
 data/silver/
 data/quarantine/
+data/incremental/
 
 *.tmp

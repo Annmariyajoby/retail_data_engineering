@@ -1,3 +1,4 @@
+
 import argparse
 import os
 import subprocess
@@ -89,6 +90,11 @@ def update_audit_run(
 def run_script(script_name, arguments=None):
     script_path = os.path.join(SCRIPT_DIR, script_name)
 
+    if not os.path.exists(script_path):
+        raise FileNotFoundError(
+            f"Script not found: {script_path}"
+        )
+
     command = [sys.executable, script_path]
 
     if arguments:
@@ -135,15 +141,25 @@ def run_script(script_name, arguments=None):
     return counts
 
 
+# FULL PIPELINE
+
 def run_full_pipeline():
+
     run_script("bronze_ingestion.py")
+
     run_script("bronze_to_silver.py")
+
     run_script("data_quality.py")
 
+    run_script("silver_to_gold.py")
+
+
+# INCREMENTAL PIPELINE
 
 def run_incremental_pipeline(batch_date):
+
     batch_id = batch_date.replace("-", "")
-    
+
     batch_file = os.path.join(
         PROJECT_DIR,
         "data",
@@ -153,11 +169,13 @@ def run_incremental_pipeline(batch_date):
     )
 
     if os.path.exists(batch_file):
+
         print("\nExisting incremental batch found.")
         print(f"Using existing batch: {batch_file}")
         print("Skipping generation to preserve the original batch data.")
 
     else:
+
         print("\nNo existing incremental batch found.")
         print("Generating a new incremental batch.")
 
@@ -174,7 +192,10 @@ def run_incremental_pipeline(batch_date):
     return counts
 
 
+# MAIN FUNCTION
+
 def main():
+
     parser = argparse.ArgumentParser(
         description="BrightCart Retail Data Engineering Pipeline"
     )
@@ -196,11 +217,13 @@ def main():
     batch_date = None
 
     if args.incremental:
+
         if not args.date:
             parser.error("--date is required with --incremental")
 
         try:
             datetime.strptime(args.date, "%Y-%m-%d")
+
         except ValueError:
             parser.error("Date must be in YYYY-MM-DD format")
 
@@ -228,7 +251,9 @@ def main():
     records_updated = 0
 
     try:
+
         if args.incremental:
+
             counts = run_incremental_pipeline(batch_date)
 
             records_processed = counts.get(
@@ -244,6 +269,7 @@ def main():
             )
 
         else:
+
             run_full_pipeline()
 
         update_audit_run(
@@ -264,6 +290,7 @@ def main():
         print(f"Records Updated: {records_updated}")
 
     except Exception as error:
+
         update_audit_run(
             run_id,
             "FAILED",
