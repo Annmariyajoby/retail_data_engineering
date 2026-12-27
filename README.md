@@ -156,6 +156,41 @@ Created an interactive retail sales dashboard with the following KPIs and visual
 - Revenue by Region
 - Revenue by Product Category
 
+### Data Quality Validation
+
+Data quality checks were performed on the PostgreSQL staging tables and compared with the generated data manifest.
+
+| Data Quality Check | Manifest Expected | SQL Observed |
+|---|---:|---:|
+| Missing customer IDs | 2,000 | 2,000 |
+| Invalid store references | 1,200 | 1,200 |
+| Invalid quantities | 2,000 | 2,008 |
+| Invalid order dates | 1,200 | 1,200 |
+| Duplicate transactions | 5,000 | 5,118 extra duplicate rows |
+
+**Observations:**
+- Eight additional invalid quantity rows were detected.
+- SQL identified 5,116 duplicate groups and 5,118 extra duplicate rows.
+- These differences were documented for further investigation.
+- No records were modified simply to force the results to match the manifest.
+
+
+### Pipeline Idempotency Testing
+
+The pipeline was executed twice consecutively to verify idempotency.
+
+Both executions completed successfully.
+
+- Run 1 – Audit Run ID: 14
+- Run 2 – Audit Run ID: 15
+- Records processed: 0
+- Records inserted: 0
+- Records updated: 0
+
+Gold table row counts remained unchanged after both executions.
+
+**Result:** Idempotency test passed. No unexpected row-count changes or duplicate records were introduced during repeated executions.
+
 ## Dashboard Results
 
 The following results were obtained from the Gold layer:
