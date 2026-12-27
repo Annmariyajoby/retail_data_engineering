@@ -1,20 +1,8 @@
+
 import os
 import json
 import csv
-import psycopg2
-
-
-# ==========================================
-# DATABASE CONNECTION DETAILS
-# ==========================================
-
-DB_CONFIG = {
-    "host": "localhost",
-    "database": "retail_db",
-    "user": "postgres",
-    "password": "ann2006",
-    "port": "5432"
-}
+from db import get_connection
 
 
 # ==========================================
@@ -96,7 +84,7 @@ TABLES = {
 
 print("Reading manifest...")
 
-with open(MANIFEST_FILE, "r") as file:
+with open(MANIFEST_FILE, "r", encoding="utf-8") as file:
     manifest = json.load(file)
 
 expected_counts = manifest["row_counts"]
@@ -156,20 +144,22 @@ print("\nAll CSV row counts verified!")
 # CONNECT TO POSTGRESQL
 # ==========================================
 
-print("\nConnecting to PostgreSQL...")
-
-connection = psycopg2.connect(**DB_CONFIG)
-
-cursor = connection.cursor()
-
-print("Database connected successfully!")
-
-
-# ==========================================
-# LOAD CSV FILES INTO STAGING TABLES
-# ==========================================
+connection = None
+cursor = None
 
 try:
+
+    print("\nConnecting to PostgreSQL...")
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    print("Database connected successfully!")
+
+
+    # ==========================================
+    # LOAD CSV FILES INTO STAGING TABLES
+    # ==========================================
 
     cursor.execute("""
         TRUNCATE TABLE
@@ -247,7 +237,8 @@ try:
 
 except Exception as error:
 
-    connection.rollback()
+    if connection:
+        connection.rollback()
 
     print("\nERROR OCCURRED:")
     print(error)
@@ -257,7 +248,10 @@ except Exception as error:
 
 finally:
 
-    cursor.close()
-    connection.close()
+    if cursor:
+        cursor.close()
+
+    if connection:
+        connection.close()
 
     print("\nDatabase connection closed.")

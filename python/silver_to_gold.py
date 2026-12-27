@@ -1,33 +1,14 @@
-
 import os
 import sys
-import getpass
 import pandas as pd
-import psycopg2
-
 from psycopg2.extras import execute_values
+from db import get_connection
 
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SILVER_DIR = os.path.join(PROJECT_DIR, "data", "silver")
 
-DB_CONFIG = {
-    "host": "localhost",
-    "database": "retail_db",
-    "user": "postgres",
-    "password": os.environ.get("PGPASSWORD")
-}
-
 PAGE_SIZE = 10000
-
-
-def get_connection():
-    if not DB_CONFIG["password"]:
-        DB_CONFIG["password"] = getpass.getpass(
-            "Enter PostgreSQL password: "
-        )
-
-    return psycopg2.connect(**DB_CONFIG)
 
 
 def load_parquet(filename):

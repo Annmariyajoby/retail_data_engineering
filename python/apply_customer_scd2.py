@@ -2,10 +2,9 @@ import os
 import argparse
 import json
 import pandas as pd
-import psycopg2
 from io import StringIO
-from getpass import getpass
 from datetime import datetime
+from db import get_connection
 
 
 parser = argparse.ArgumentParser(
@@ -65,17 +64,6 @@ if updates["customer_id"].duplicated().any():
     raise ValueError("Duplicate customer IDs found in update file.")
 
 
-DB_CONFIG = {
-    "host": "localhost",
-    "database": "retail_db",
-    "user": "postgres",
-    "password": os.environ.get("PGPASSWORD") or getpass(
-        "PostgreSQL password: "
-    ),
-    "port": 5432
-}
-
-
 connection = None
 cursor = None
 
@@ -90,7 +78,7 @@ try:
     print("SCD TYPE 2 UPDATE STARTED")
     print("Batch date:", batch_date)
 
-    connection = psycopg2.connect(**DB_CONFIG)
+    connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""

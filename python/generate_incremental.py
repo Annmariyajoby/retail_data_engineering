@@ -3,8 +3,7 @@ import numpy as np
 import argparse
 import os
 import json
-import psycopg2
-from getpass import getpass
+from db import get_connection
 
 
 parser = argparse.ArgumentParser(
@@ -27,23 +26,12 @@ if args.customers <= 0:
     raise ValueError("Customer count must be greater than zero.")
 
 
-DB_CONFIG = {
-    "host": "localhost",
-    "database": "retail_db",
-    "user": "postgres",
-    "password": os.environ.get("PGPASSWORD") or getpass(
-        "PostgreSQL password: "
-    ),
-    "port": 5432
-}
-
-
 connection = None
 
 try:
     print("\nConnecting to PostgreSQL Gold layer...")
 
-    connection = psycopg2.connect(**DB_CONFIG)
+    connection = get_connection()
 
     query = """
         SELECT
@@ -143,6 +131,7 @@ output_dir = os.path.join(
     "incremental",
     "batch_" + batch_date.strftime("%Y%m%d")
 )
+
 os.makedirs(output_dir, exist_ok=True)
 
 output_file = os.path.join(

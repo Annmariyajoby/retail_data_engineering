@@ -1,13 +1,9 @@
-# =========================================
-# RETAIL DATA PLATFORM
-# GOLD LAYER DATA LOADING
-# =========================================
 
 import os
 import pandas as pd
-import psycopg2
 from io import StringIO
-from getpass import getpass
+from db import get_connection
+
 
 # =========================================
 # 1. PROJECT PATHS
@@ -17,20 +13,9 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SILVER_DIR = os.path.join(BASE_DIR, "data", "silver")
 
+
 # =========================================
 # 2. DATABASE CONNECTION
-# =========================================
-
-DB_CONFIG = {
-    "host": "localhost",
-    "database": "retail_db",
-    "user": "postgres",
-    "password": os.environ.get("PGPASSWORD") or getpass("PostgreSQL password: "),
-    "port": "5432"
-}
-
-# =========================================
-# 3. CONNECT TO DATABASE
 # =========================================
 
 connection = None
@@ -40,11 +25,11 @@ try:
 
     print("GOLD DATA LOADING STARTED")
 
-    connection = psycopg2.connect(**DB_CONFIG)
+    connection = get_connection()
     cursor = connection.cursor()
 
     # =====================================
-    # 4. LOAD SILVER PARQUET FILES
+    # 3. LOAD SILVER PARQUET FILES
     # =====================================
 
     print("Loading Silver datasets...")
@@ -72,7 +57,7 @@ try:
     print("Silver datasets loaded successfully")
 
     # =====================================
-    # 5. CREATE TEMPORARY TABLES
+    # 4. CREATE TEMPORARY TABLES
     # =====================================
 
     cursor.execute("""
@@ -127,7 +112,7 @@ try:
     """)
 
     # =====================================
-    # 6. COPY DATA INTO TEMPORARY TABLES
+    # 5. COPY DATA INTO TEMPORARY TABLES
     # =====================================
 
     def copy_dataframe(dataframe, table_name, columns):
@@ -203,7 +188,7 @@ try:
     )
 
     # =====================================
-    # 7. CLEAR EXISTING GOLD DATA
+    # 6. CLEAR EXISTING GOLD DATA
     # =====================================
 
     print("Preparing Gold tables...")
@@ -218,7 +203,7 @@ try:
     """)
 
     # =====================================
-    # 8. LOAD CUSTOMER DIMENSION
+    # 7. LOAD CUSTOMER DIMENSION
     # =====================================
 
     cursor.execute("""
@@ -249,7 +234,7 @@ try:
     print("Customer dimension loaded")
 
     # =====================================
-    # 9. LOAD PRODUCT DIMENSION
+    # 8. LOAD PRODUCT DIMENSION
     # =====================================
 
     cursor.execute("""
@@ -276,7 +261,7 @@ try:
     print("Product dimension loaded")
 
     # =====================================
-    # 10. LOAD STORE DIMENSION
+    # 9. LOAD STORE DIMENSION
     # =====================================
 
     cursor.execute("""
@@ -301,7 +286,7 @@ try:
     print("Store dimension loaded")
 
     # =====================================
-    # 11. LOAD FACT SALES TABLE
+    # 10. LOAD FACT SALES TABLE
     # =====================================
 
     print("Loading fact sales...")
@@ -378,7 +363,7 @@ try:
     print("Fact sales loaded")
 
     # =====================================
-    # 12. VERIFY GOLD TABLES
+    # 11. VERIFY GOLD TABLES
     # =====================================
 
     print("\n========== GOLD LAYER SUMMARY ==========")
@@ -402,7 +387,7 @@ try:
         print(f"{table}: {count} rows")
 
     # =====================================
-    # 13. VERIFY REVENUE
+    # 12. VERIFY REVENUE
     # =====================================
 
     cursor.execute("""
@@ -416,7 +401,7 @@ try:
     print("\nTotal Net Revenue:", total_revenue)
 
     # =====================================
-    # 14. COMMIT TRANSACTION
+    # 13. COMMIT TRANSACTION
     # =====================================
 
     connection.commit()

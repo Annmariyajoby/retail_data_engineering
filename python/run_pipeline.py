@@ -3,27 +3,13 @@ import argparse
 import os
 import subprocess
 import sys
-import getpass
 import json
-import psycopg2
 from datetime import datetime
+from db import get_connection, DB_CONFIG
 
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(SCRIPT_DIR)
-
-DB_CONFIG = {
-    "host": "localhost",
-    "database": "retail_db",
-    "user": "postgres",
-    "password": os.environ.get("PGPASSWORD") or getpass.getpass(
-        "Enter PostgreSQL password: "
-    )
-}
-
-
-def get_connection():
-    return psycopg2.connect(**DB_CONFIG)
 
 
 def create_audit_run(pipeline_name, batch_date):

@@ -3,3 +3,4 @@ numpy
 faker
 pyarrow
 psycopg2-binary
+python-dotenv
