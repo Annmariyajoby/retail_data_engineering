@@ -446,3 +446,39 @@ WHERE customer_id = (
 -- =========================================
 -- END OF ADVANCED SQL QUERIES
 -- =========================================
+-- ==========================================
+-- PERFORMANCE TEST 2: CUSTOMERS CITY INDEX
+-- ==========================================
+
+-- BEFORE INDEX:
+-- Execution Time: 31.518 ms
+-- Scan Type: Sequential Scan
+
+-- CREATE INDEX:
+CREATE INDEX idx_customers_city
+ON staging.customers(city);
+
+ANALYZE staging.customers;
+
+-- AFTER INDEX:
+-- Execution Time: 3.846 ms
+-- Scan Type: Index Only Scan
+
+-- PERFORMANCE IMPROVEMENT: 87.8%
+-- QUERY IS APPROXIMATELY 8.2 TIMES FASTER.
+
+
+-- ==========================================
+-- PERFORMANCE TEST 1: ORDERS CUSTOMER INDEX
+-- ==========================================
+
+-- BEFORE INDEX:
+-- Execution Time: 267.797 ms
+-- Scan Type: Parallel Sequential Scan
+
+-- AFTER INDEX:
+-- Execution Time: 0.407 ms
+-- Scan Type: Bitmap Index Scan
+
+-- PERFORMANCE IMPROVEMENT: 99.85%
+-- APPROXIMATELY 657 TIMES FASTER.
