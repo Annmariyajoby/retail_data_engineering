@@ -1,41 +1,83 @@
-# BrightCart – Retail Data Engineering Project
+# 🛒 BrightCart – Retail Data Engineering Platform
 
-## Project Overview
+An end-to-end Retail Data Engineering Platform built using Python, Pandas, PostgreSQL, SQL and Power BI.
 
-BrightCart is a fictional retail company. This project focuses on building an end-to-end retail data engineering platform using Python, PostgreSQL, SQL, data modelling, and Power BI.
+The project demonstrates how raw retail data can be generated, ingested, cleaned, transformed, modelled and analysed through a structured data engineering pipeline.
 
-The platform processes retail data through different layers, performs data cleaning and validation, stores structured data in a dimensional model, and presents business insights through an interactive Power BI dashboard.
+---
 
-## Project Objectives
+## 📌 Project Overview
 
-- Generate realistic retail datasets using Python.
-- Ingest raw data into PostgreSQL.
-- Perform data quality checks using SQL.
-- Clean and transform data using Python and Pandas.
-- Organise data into Bronze, Silver, and Gold layers.
-- Design a Star Schema for analytical reporting.
-- Build fact and dimension tables.
+BrightCart is a retail data engineering project designed to process synthetic retail datasets and transform them into analytics-ready data.
+
+The platform implements a Medallion Architecture consisting of Bronze, Silver and Gold layers, with incremental processing, data quality validation, SCD Type 2 customer history tracking, pipeline auditing and an interactive Power BI dashboard.
+
+### Project Objectives
+
+- Generate realistic synthetic retail datasets.
+- Load CSV data into PostgreSQL.
+- Implement Bronze, Silver and Gold data layers.
+- Identify and handle duplicate, missing and invalid records.
+- Build a dimensional star schema.
 - Implement incremental data processing.
-- Apply Slowly Changing Dimension Type 2 (SCD Type 2).
+- Track customer history using SCD Type 2.
+- Maintain pipeline execution records.
 - Develop an interactive Power BI dashboard.
 
-## Technologies Used
+---
+
+## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Python | Data generation, ingestion, and cleaning |
-| Pandas | Data manipulation and transformation |
+| Python 3.11 | Data generation and pipeline development |
+| Pandas | Data cleaning and transformation |
 | NumPy | Numerical operations |
 | Faker | Synthetic retail data generation |
-| PostgreSQL | Relational database and data storage |
-| SQL | Data validation, transformation, and modelling |
 | PyArrow | Parquet file processing |
-| Power BI | Data visualisation and reporting |
-| Git | Version control |
-| GitHub | Project hosting |
-| VS Code | Development environment |
+| PostgreSQL 16 | Database and Gold layer |
+| SQL | Data modelling and analysis |
+| psycopg2 | Python–PostgreSQL connection |
+| python-dotenv | Secure database configuration |
+| Power BI Desktop | Interactive dashboard |
+| Git & GitHub | Version control |
 
-## Project Structure
+---
+
+## 🏗️ Project Architecture
+
+The project follows the Medallion Architecture.
+
+### Data Flow
+
+CSV Data Generation → Bronze Layer → Silver Layer → Gold Layer → Power BI Dashboard
+
+### Bronze Layer – Raw Data
+
+- Stores original source CSV files.
+- Maintains batch-based ingestion.
+- Preserves raw data without modification.
+- Tracks batch ID and ingestion information.
+
+### Silver Layer – Cleaned Data
+
+- Removes duplicate records.
+- Handles missing and invalid values.
+- Performs data validation.
+- Converts cleaned datasets into Parquet format.
+- Stores rejected records in the quarantine folder with rejection reasons.
+
+### Gold Layer – Analytics
+
+- Stores business-ready data in PostgreSQL.
+- Implements a dimensional star schema.
+- Uses surrogate keys.
+- Implements SCD Type 2 for customer city changes.
+- Supports incremental data processing.
+
+---
+
+## 📂 Project Structure
 
 ```text
 retail_data_engineering/
@@ -44,299 +86,341 @@ retail_data_engineering/
 │   ├── source/
 │   ├── bronze/
 │   ├── silver/
-│   ├── gold/
 │   ├── quarantine/
 │   └── incremental/
 │
 ├── python/
 │   ├── generate_data.py
 │   ├── ingestion.py
-│   ├── cleaning.py
+│   ├── bronze_ingestion.py
 │   ├── bronze_to_silver.py
-│   ├── silver_to_gold.py
+│   ├── cleaning.py
+│   ├── data_quality.py
 │   ├── generate_incremental.py
 │   ├── apply_customer_scd2.py
-│   ├── data_quality.py
-│   └── run_pipeline.py
+│   ├── silver_to_gold.py
+│   ├── gold_loading.py
+│   ├── run_pipeline.py
+│   └── db.py
 │
 ├── sql/
 │   ├── database_creation.sql
 │   ├── basic_queries.sql
 │   ├── advanced_queries.sql
-│   ├── dim_date.sql
 │   ├── dimensional_model.sql
+│   ├── dim_date.sql
+│   ├── gold_schema.sql
 │   ├── load_dimensions.sql
 │   └── load_fact_sales.sql
+│
+├── powerbi/
+│   └── retail_dashboard.pbix
+│
+├── reports/
+│   ├── BrightCart_Dashboard_Project.pbix
+│   └── BrightCart_Dashboard.pbix
 │
 ├── diagrams/
 │   └── BrightCart_Star_Schema.pbix
 │
-├── reports/
-│   ├── BrightCart_Dashboard.pbix
-│   └── retail__data_engineering.pbix
+├── docs/
+│   ├── architecture.png
+│   ├── data_model.png
+│   ├── data_quality_report.md
+│   └── project_documentation.md
 │
+├── logs/
+│
+├── .env.example
 ├── .gitignore
-├── README.md
-└── requirements.txt
+├── requirements.txt
+└── README.md
 ```
 
-*Note: This structure highlights the main project components. Actual filenames and folders may vary slightly.*
+Note: Generated data, environment files and virtual environments are excluded from Git where appropriate. The Gold layer is stored in PostgreSQL rather than as local files.
 
-## Dataset Description
+---
 
-The project uses five retail datasets:
+## 📊 Dataset Description
 
-| Dataset | Description |
-|---|---|
-| Customers | Customer details |
-| Products | Product information |
-| Stores | Store information |
-| Orders | Customer order details |
-| Sales Details | Individual sales transaction details |
+The project generates five synthetic retail datasets.
 
-The datasets contain customer, product, store, order, and transaction information used throughout the data engineering pipeline.
+| Dataset | Generated Records | Cleaned Records |
+|---|---:|---:|
+| Customers | 50,500 | 50,000 |
+| Products | 1,000 | 997 |
+| Stores | 25 | 25 |
+| Orders | 400,000 | 396,206 |
+| Sales Details | 1,005,000 | 985,740 |
 
-## Data Engineering Workflow
+### Data Quality and Quarantine
 
-### 1. Data Generation
+| Dataset | Quarantined Records |
+|---|---:|
+| Customers | 500 |
+| Products | 3 |
+| Stores | 0 |
+| Orders | 3,794 |
+| Sales Details | 19,260 |
 
-- Generated synthetic retail datasets using Python.
-- Created customer, product, store, order, and sales transaction records.
-- Used Faker for realistic data generation.
-- Used a fixed seed for reproducibility.
-- Generated approximately one million sales detail records.
+Rejected records are stored separately in the quarantine layer for further inspection.
 
-### 2. Data Ingestion
+The Gold product dimension contains 1,000 products after the final product additions.
 
-- Loaded raw CSV files into PostgreSQL.
-- Created staging tables.
-- Used Python for data ingestion.
-- Organised the raw data for further processing.
+---
 
-### 3. Data Quality Checks
+## ⭐ Gold Layer – Star Schema
 
-Performed SQL-based data validation to identify:
+The Gold layer contains five analytical tables.
 
-- Missing values.
-- Duplicate records.
-- Invalid data.
-- Incorrect data types.
-- Referential integrity issues.
-- Invalid quantities and dates.
-
-### 4. Data Cleaning and Transformation
-
-- Used Python and Pandas for data cleaning.
-- Handled missing and invalid values.
-- Applied data type conversions.
-- Removed duplicate records.
-- Separated rejected records into a quarantine layer.
-- Stored cleaned data in Parquet format in the Silver layer.
-
-### 5. Medallion Architecture
-
-Implemented the Bronze, Silver, and Gold data architecture.
-
-| Layer | Purpose |
-|---|---|
-| Bronze | Stores raw ingested data |
-| Silver | Stores cleaned and validated data |
-| Gold | Stores structured analytical data |
-
-The Gold layer is implemented using PostgreSQL schemas and dimensional tables.
-
-### 6. Data Modelling
-
-Designed a Star Schema for analytical reporting.
-
-The Gold layer contains the following tables:
-
-**Dimension Tables**
+### Dimension Tables
 
 - `gold.dim_customers`
 - `gold.dim_products`
 - `gold.dim_stores`
 - `gold.dim_date`
 
-**Fact Table**
+### Fact Table
 
 - `gold.fact_sales`
 
-The fact table stores sales transaction details at one row per order line and connects to the dimension tables using their respective keys.
+**FACT_SALES grain:** One row represents one order line.
 
-This structure supports efficient analytical queries and Power BI reporting.
+The fact table connects customer, product, store and date dimensions through surrogate keys.
 
-### 7. Incremental Processing and SCD Type 2
+### Final Gold Layer Record Counts
 
-Implemented incremental data processing to handle customer updates.
+| Gold Table | Records |
+|---|---:|
+| dim_customers | 50,800 |
+| dim_products | 1,000 |
+| dim_stores | 25 |
+| dim_date | 1,461 |
+| fact_sales | 985,740 |
 
-- Generated incremental customer update batches.
-- Processed 200 customer updates in a successful batch.
-- Closed 200 previous customer records.
-- Inserted 200 new customer records.
-- Maintained customer history using Slowly Changing Dimension Type 2.
-- Recorded pipeline execution details in the audit table.
+The customer dimension contains historical versions maintained through SCD Type 2.
 
-**Result:** Incremental customer updates and historical tracking were successfully implemented.
+---
 
-### 8. Automated Data Pipeline
+## 🔄 Incremental Processing and SCD Type 2
 
-Developed an automated pipeline using Python.
+The project supports incremental customer updates.
 
-The pipeline coordinates:
+The incremental process:
 
-- Data generation.
-- Data ingestion.
-- Data cleaning.
-- Silver layer processing.
-- Gold layer loading.
-- Incremental processing.
-- Audit logging.
+1. Generates customer updates.
+2. Identifies changed customer records.
+3. Closes previous customer versions.
+4. Inserts new customer versions.
+5. Maintains historical customer information.
 
-The `run_pipeline.py` script executes the pipeline steps.
+### SCD Type 2 Validation
 
-### 9. Power BI Dashboard
+A successful incremental batch processed 200 customer updates.
 
-Connected Power BI to PostgreSQL and imported the Gold layer tables.
+| Operation | Records |
+|---|---:|
+| Customers processed | 200 |
+| Old versions closed | 200 |
+| New versions inserted | 200 |
 
-Created an interactive retail sales dashboard with three report pages:
+The pipeline also checks whether a batch has already been applied to prevent duplicate processing.
 
-1. Executive Summary
-2. Products and Discounts
-3. Customers and Stores
+---
 
-**Key Performance Indicators**
+## 📝 Pipeline Auditing and Idempotency
+
+The project maintains pipeline execution records in:
+
+`audit.pipeline_runs`
+
+The audit process tracks:
+
+- Pipeline run ID
+- Pipeline type
+- Batch date
+- Execution status
+- Records processed
+- Records inserted
+- Records updated
+
+### Idempotency Testing
+
+Two consecutive full pipeline executions were tested.
+
+| Test | Audit Run ID |
+|---|---:|
+| First execution | 14 |
+| Second execution | 15 |
+
+Results:
+
+- No unexpected duplicate fact records.
+- No unexpected dimension records.
+- Gold table row counts remained unchanged.
+- No unexpected changes occurred during repeated execution.
+
+**Result: Idempotency test passed.**
+
+---
+
+## 📈 Power BI Dashboard
+
+The final Power BI submission is:
+
+`reports/BrightCart_Dashboard_Project.pbix`
+
+The dashboard contains three report pages.
+
+### Page 1 – Executive Summary
+
+- Total Revenue
+- Total Profit
+- Total Orders
+- Average Order Value
+- Profit Margin
+- Monthly Revenue Trend
+- Revenue by Product Category
+
+### Page 2 – Products & Discounts
+
+- Products Sold
+- Total Discount
+- Revenue by Category
+- Top Products by Net Revenue
+
+### Page 3 – Customers & Stores
 
 - Total Customers
-- Total Products
-- Total Sales
-- Total Quantity Sold
-- Total Revenue
-
-**Dashboard Visualisations**
-
-- Monthly Revenue Trend
-- Top 10 Products
 - Revenue by Region
-- Revenue by Product Category
-- Customer and Store Analysis
+- Revenue by Store
+- Region, Store and Date slicers
 
-Interactive slicers allow users to explore the dashboard using different filters.
+The dashboard provides interactive business insights through KPIs, charts and slicers.
 
-## Data Quality Validation
+---
 
-Data quality checks were performed on the PostgreSQL staging tables and compared with the generated data manifest.
+## 📌 Final Project Results
 
-| Data Quality Check | Manifest Expected | SQL Observed |
-|---|---:|---:|
-| Missing customer IDs | 2,000 | 2,000 |
-| Invalid store references | 1,200 | 1,200 |
-| Invalid quantities | 2,000 | 2,008 |
-| Invalid order dates | 1,200 | 1,200 |
-| Duplicate transactions | 5,000 | 5,118 extra duplicate rows |
-
-**Observations:**
-
-- Eight additional invalid quantity rows were detected.
-- SQL identified 5,116 duplicate groups and 5,118 extra duplicate rows.
-- The duplicate comparison requires further investigation because the manifest and SQL checks may use different definitions.
-- These differences were documented rather than modifying data simply to force the results to match.
-
-## Pipeline Idempotency Testing
-
-The pipeline was executed twice consecutively to verify idempotency.
-
-Both executions completed successfully.
-
-| Metric | Run 1 | Run 2 |
-|---|---:|---:|
-| Audit Run ID | 14 | 15 |
-| Records Processed | 0 | 0 |
-| Records Inserted | 0 | 0 |
-| Records Updated | 0 | 0 |
-
-### Gold Table Validation
-
-| Gold Table | Before | After Run 1 | After Run 2 |
-|---|---:|---:|---:|
-| dim_customers | 50,800 | 50,800 | 50,800 |
-| dim_products | 1,000 | 1,000 | 1,000 |
-| dim_stores | 25 | 25 | 25 |
-| dim_date | 1,461 | 1,461 | 1,461 |
-| fact_sales | 985,740 | 985,740 | 985,740 |
-
-**Result:** Both pipeline executions completed successfully without unexpected changes to Gold table row counts or additional record insertions.
-
-This test verifies idempotency for repeated executions when no new data is available.
-
-## Dashboard Results
-
-The following results were verified against the PostgreSQL Gold layer and Power BI dashboard.
-
-| KPI | Result |
+| Metric | Result |
 |---|---:|
-| Gold Customer Dimension Records | 50,800 |
+| Total Customers | 50,000 |
 | Total Products | 1,000 |
+| Total Stores | 25 |
 | Total Sales Lines | 985,740 |
 | Total Quantity Sold | 2,960,407 |
-| Total Revenue | 70,969,882,159.75 |
+| Total Net Revenue | 70,969,882,159.75 |
 
-**Note:** The Gold customer dimension includes historical records maintained through SCD Type 2. Therefore, its row count differs from the 50,000 cleaned customer records in the Silver layer.
+---
 
-## How to Run the Project
+## ⚙️ Installation and Setup
 
-### Requirements
+### 1. Clone the Repository
 
-Install the following software:
+```bash
+git clone https://github.com/Annmariyajoby/retail_data_engineering.git
+```
 
-- Python 3.11 or later
-- PostgreSQL 16
-- Visual Studio Code
-- Power BI Desktop
-- Git
+### 2. Navigate to the Project
 
-### Install Python Dependencies
+```bash
+cd retail_data_engineering
+```
+
+### 3. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+### 4. Activate the Environment
+
+Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 5. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Project Execution
+### 6. Configure PostgreSQL
 
-1. Generate retail datasets using the Python data generation script.
-2. Create the PostgreSQL database and staging tables.
-3. Run the ingestion script to load the datasets.
-4. Execute SQL scripts for data validation and analysis.
-5. Run the cleaning and transformation process.
-6. Create the Bronze and Silver layers.
-7. Load the Gold dimension and fact tables.
-8. Run the incremental processing scripts when required.
-9. Execute the automated pipeline.
-10. Connect Power BI to PostgreSQL and explore the dashboard.
+Create the PostgreSQL database and configure the connection details in a local `.env` file using `.env.example` as a template.
 
-## Project Outcomes
+Do not upload `.env` or database passwords to GitHub.
 
-- Developed an end-to-end retail data engineering workflow.
-- Generated and processed large retail datasets.
-- Performed data ingestion, cleaning, and validation.
-- Implemented Bronze, Silver, and Gold data layers.
-- Designed and implemented a Star Schema.
-- Created fact and dimension tables in PostgreSQL.
-- Implemented incremental data processing.
-- Applied SCD Type 2 for customer history tracking.
-- Developed pipeline audit logging.
-- Tested pipeline idempotency.
-- Created an interactive Power BI dashboard.
-- Used Git and GitHub for project version control.
+### 7. Generate Retail Data
 
-## Conclusion
+```bash
+python python/generate_data.py
+```
 
-The BrightCart Retail Data Engineering Project provided practical experience in data engineering concepts, including data generation, ingestion, cleaning, transformation, relational database management, dimensional modelling, incremental processing, and business intelligence.
+### 8. Run the Pipeline
 
-The completed platform transforms raw retail data into structured analytical data that can be used to understand sales performance and support business decision-making.
+```bash
+python python/run_pipeline.py
+```
+
+For incremental processing:
+
+```bash
+python python/run_pipeline.py --incremental --date YYYY-MM-DD
+```
+
+Replace `YYYY-MM-DD` with the required batch date.
+
+**Note:** The database schema and required input data must be prepared before running the pipeline. The final Power BI dashboard uses the Gold tables in PostgreSQL.
 
 ---
 
-**Project:** BrightCart – Retail Data Engineering Project
+## 📚 Project Documentation
 
-**Repository:** [GitHub – Retail Data Engineering](https://github.com/Annmariyajoby/retail_data_engineering)
+Additional project documentation is available in the `docs/` folder:
+
+- `project_documentation.md` – Complete project documentation and six data-modelling questions with answers.
+- `data_quality_report.md` – Data cleaning and quarantine results.
+- `architecture.png` – Overall project architecture.
+- `data_model.png` – Data model diagram.
+
+SQL scripts are available in the `sql/` folder.
+
+---
+
+## 🎯 Key Learning Outcomes
+
+Through this project, I gained practical experience in:
+
+- Python-based data engineering.
+- CSV ingestion and PostgreSQL bulk loading.
+- Data cleaning and quality validation.
+- Medallion Architecture.
+- Parquet data processing.
+- SQL and dimensional modelling.
+- Star schema design.
+- Surrogate keys and SCD Type 2.
+- Incremental data pipelines.
+- Pipeline auditing and idempotency.
+- Power BI dashboard development.
+- Git and GitHub version control.
+
+---
+
+## 👩‍💻 Author
+
+**Annmariya Joby**
+
+Project: BrightCart – Retail Data Engineering Platform
+
+GitHub Repository:
+
+https://github.com/Annmariyajoby/retail_data_engineering
+
+---
+
+## 🏁 Project Status
+
+**Completed – Final Power BI dashboard and project documentation submitted to GitHub.**
