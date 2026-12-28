@@ -200,3 +200,35 @@ The BrightCart project demonstrates an end-to-end retail data engineering soluti
 It integrates data generation, ingestion, data cleaning, quality validation, dimensional modelling, incremental processing, historical data management, auditing, and business intelligence reporting.
 
 The final outcome is an analytics-ready retail data platform supported by an interactive Power BI dashboard.
+
+
+
+## Data Modelling Questions and Answers
+
+### 1. What is the grain of FACT_SALES, and what would go wrong if you chose order level instead?
+
+The grain of FACT_SALES is one row per order line. This means each product item in an order is stored as a separate record. If I chose order-level grain, product-level details, quantities and discounts could be lost or incorrectly aggregated.
+
+### 2. Why do the Gold tables use surrogate keys instead of source IDs?
+
+Surrogate keys are unique identifiers generated in the data warehouse. They help maintain relationships between tables and support historical tracking. Source IDs are retained for identifying and tracing the original records.
+
+### 3. What is the difference between a fact table and a dimension table? Give an example of each from your model.
+
+A fact table stores measurable business transactions, such as quantity, revenue and profit. In my project, FACT_SALES is the fact table.
+
+Dimension tables store descriptive information used for analysis. Examples include DIM_CUSTOMERS, DIM_PRODUCTS, DIM_STORES and DIM_DATE.
+
+### 4. Why is a star schema easier to report on than normalised staging tables?
+
+A star schema makes reporting easier because the fact table connects directly to dimension tables. It reduces complicated joins, simplifies queries and improves the organisation of data for Power BI reporting.
+
+### 5. How did you implement SCD Type 2 for customer city, and what would SCD Type 1 have done differently?
+
+I implemented SCD Type 2 to maintain customer city history. When a customer's city changes, the previous record is closed by updating its effective end date and current status. A new record is inserted with the updated city and a new surrogate key.
+
+SCD Type 1 would simply overwrite the old city without preserving the previous value.
+
+### 6. How do you make sure a fact row links to the correct version of a customer?
+
+I use the customer business ID and the order date to identify the customer dimension record that was valid when the order occurred. The corresponding CUSTOMER_KEY is stored in FACT_SALES. This ensures historical sales remain connected to the correct customer version.
