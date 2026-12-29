@@ -1,5 +1,6 @@
 import os
 import sys
+import json
 import pandas as pd
 from psycopg2.extras import execute_values
 from db import get_connection
@@ -419,7 +420,7 @@ def load_fact_sales(conn, orders, sales):
         print("Eligible sales lines:", eligible)
         print("Sales lines not eligible:", len(sales_rows) - eligible)
 
-    return inserted
+    return eligible, inserted
 
 
 def main():
@@ -474,7 +475,7 @@ def main():
             stores
         )
 
-        inserted = load_fact_sales(
+        eligible, inserted = load_fact_sales(
             conn,
             orders,
             sales
@@ -487,6 +488,15 @@ def main():
         print("=" * 60)
 
         print("New fact records inserted:", inserted)
+
+        print(
+            "AUDIT_COUNTS:",
+            json.dumps({
+                "records_processed": eligible,
+                "records_inserted": inserted,
+                "records_updated": 0
+            })
+        )
 
     except Exception as error:
 

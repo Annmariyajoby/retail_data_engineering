@@ -1,4 +1,3 @@
-
 import argparse
 import os
 import subprocess
@@ -137,7 +136,9 @@ def run_full_pipeline():
 
     run_script("data_quality.py")
 
-    run_script("silver_to_gold.py")
+    counts = run_script("silver_to_gold.py")
+
+    return counts
 
 
 # INCREMENTAL PIPELINE
@@ -242,21 +243,21 @@ def main():
 
             counts = run_incremental_pipeline(batch_date)
 
-            records_processed = counts.get(
-                "records_processed", 0
-            )
-
-            records_inserted = counts.get(
-                "records_inserted", 0
-            )
-
-            records_updated = counts.get(
-                "records_updated", 0
-            )
-
         else:
 
-            run_full_pipeline()
+            counts = run_full_pipeline()
+
+        records_processed = counts.get(
+            "records_processed", 0
+        )
+
+        records_inserted = counts.get(
+            "records_inserted", 0
+        )
+
+        records_updated = counts.get(
+            "records_updated", 0
+        )
 
         update_audit_run(
             run_id,
