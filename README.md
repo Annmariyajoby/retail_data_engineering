@@ -149,11 +149,12 @@ retail_data_engineering/
 │   └── load_fact_sales.sql
 │
 ├── reports/
-│   ├── BrightCart_Dashboard_Project.pbix
-│   └── BrightCart_Dashboard.pbix
+│   ├──retail__data_engineering.pbix
+│   └── data_quality_report.md
 │
 ├── powerbi/
-│   └── retail_dashboard.pbix
+│   └── brightcart_dashboard_new.pbix
+|   └── retail__data_engineering.pbix
 │
 ├── diagrams/
 │   └── BrightCart_Star_Schema.pbix
